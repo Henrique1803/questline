@@ -80,12 +80,19 @@ fetch them with
 git submodule update --init --recursive
 ```
 
-### Tests (57)
+### Tests (58)
 
 - `test/Campaign.t.sol` — lifecycle, the white paper's worked example (exact numbers), voting, rejection, deadlines,
   extensions, Backer NFT, and a fuzz test that refunds stay pro rata and the contract stays solvent.
 - `test/Disputes.t.sol` — escalation, both rulings, reserve accounting, native arbitration cost, permissions.
 - `test/Factory.t.sol` — clone deployment, settings only affect new campaigns, fee cap, locked initializers.
+
+### Local chain and demo data
+
+`script/Seed.s.sol` funds six demo accounts on a local Anvil node and opens two campaigns with two studio bids,
+following the white paper's worked example. `scripts/dev.sh` at the repository root runs Anvil, `Deploy.s.sol` and
+`Seed.s.sol` in one go. Both scripts write their output (addresses and demo texts) to
+`frontend/public/deployments/`, which is where the web app reads them.
 
 ### Deploying to Arbitrum Sepolia
 
@@ -97,7 +104,8 @@ export ARBITRUM_SEPOLIA_RPC_URL=https://sepolia-rollup.arbitrum.io/rpc
 forge script script/Deploy.s.sol --rpc-url arbitrum_sepolia --account <your-keystore> --broadcast
 ```
 
-Add `--verify` with `ARBISCAN_API_KEY` set to publish the source on the block explorer. Create the keystore with
+The script writes `frontend/public/deployments/421614.json`, which the web app picks up. Add `--verify` with
+`ARBISCAN_API_KEY` set to publish the source on the block explorer. Create the keystore with
 `cast wallet import`; never put a private key in a file.
 
 ## Gas reference (local, from `forge test --gas-report`)
