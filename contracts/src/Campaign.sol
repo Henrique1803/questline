@@ -647,6 +647,17 @@ contract Campaign is Initializable, ReentrancyGuard, IArbitrable {
         return (v != 0, v == 0 ? 0 : v - 1);
     }
 
+    /// @notice Whether the investor already rejected the latest delivery of milestone `index`.
+    function hasRejected(address investor, uint256 index) external view returns (bool) {
+        if (index >= _milestones.length) return false;
+        return _rejectKey[investor] == (((index + 1) << 32) | _milestones[index].round);
+    }
+
+    /// @notice Whether the investor already approved the extension that is waiting for approval.
+    function hasApprovedExtension(address investor) external view returns (bool) {
+        return pendingDeadline != 0 && _extensionApprovedRound[investor] == extensionRound;
+    }
+
     /// @notice Amount the investor can claim right now.
     function claimableOf(address investor) public view returns (uint256) {
         if (state == State.Funding || state == State.Voting || totalContributed == 0) return 0;

@@ -355,11 +355,26 @@ contract CampaignLifecycleTest is QuestlineBase {
         c.finalizeSelection();
 
         _submit(c, 0);
+        assertFalse(c.hasRejected(carol, 0));
         vm.startPrank(carol);
         c.rejectMilestone(0);
+        assertTrue(c.hasRejected(carol, 0));
         vm.expectRevert(Campaign.AlreadyRejected.selector);
         c.rejectMilestone(0);
         vm.stopPrank();
+    }
+
+    function test_HasRejected_ResetsOnResubmission() public {
+        Campaign c = _activeCampaign();
+        _submit(c, 0);
+        vm.prank(bob);
+        c.rejectMilestone(0);
+        assertTrue(c.hasRejected(bob, 0));
+        assertFalse(c.hasRejected(alice, 0));
+        assertFalse(c.hasRejected(bob, 7));
+
+        _submit(c, 0); // a new round starts with no rejections
+        assertFalse(c.hasRejected(bob, 0));
     }
 
     function test_Revert_RejectAfterReviewWindow() public {
@@ -499,11 +514,17 @@ contract CampaignLifecycleTest is QuestlineBase {
         uint64 newDeadline = c.getMilestone(0).deadline + 1 days;
         vm.prank(studioA);
         c.requestExtension(0, newDeadline);
+        assertFalse(c.hasApprovedExtension(bob));
         vm.startPrank(bob);
         c.approveExtension();
+        assertTrue(c.hasApprovedExtension(bob));
         vm.expectRevert(Campaign.AlreadyApproved.selector);
         c.approveExtension();
         vm.stopPrank();
+
+        vm.prank(alice);
+        c.approveExtension(); // applied, so nothing is waiting for approval anymore
+        assertFalse(c.hasApprovedExtension(bob));
     }
 
     // ------------------------------------------------------------------ Backer NFT
