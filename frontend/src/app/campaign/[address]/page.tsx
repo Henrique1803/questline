@@ -9,6 +9,7 @@ import { CampaignHeader } from "@/components/campaign/Header";
 import { FundingPanel } from "@/components/campaign/Funding";
 import { BidList, VotingPanel } from "@/components/campaign/Bids";
 import { BidForm } from "@/components/campaign/BidForm";
+import { DevelopmentPanel } from "@/components/campaign/Milestones";
 import { FactsCard, PositionCard } from "@/components/campaign/Position";
 import { Empty, Notice } from "@/components/ui";
 
@@ -46,6 +47,8 @@ function Campaign({ address }: { address: Address }) {
               <BidList c={c} position={position} />
             </>
           )}
+          {(c.state === CampaignState.Active || c.state === CampaignState.Completed || c.state === CampaignState.Failed) &&
+            c.milestones.length > 0 && <DevelopmentPanel c={c} position={position} />}
           {c.state === CampaignState.Cancelled && <BidList c={c} position={position} />}
         </div>
         <aside className="space-y-6">
