@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+/* Colors follow the Questline canvases. Each tone has a soft background and a strong foreground. */
+:root {
+  --page: #f5f4ef;
+  --card: #ffffff;
+  --ink: #1f1e19;
+  --ink-2: #4a4842;
+  --muted: #6b675e;
+  --line: #e2dfd5;
+  --field: #fbfaf7;
+
+  --green-bg: #eaf2db;
+  --green: #4b691f;
+  --lilac-bg: #ede6f6;
+  --lilac: #5f429f;
+  --pink-bg: #fbe6eb;
+  --pink: #823555;
+  --blue-bg: #e4ecf9;
+  --blue: #304e82;
+  --yellow-bg: #fff1ca;
+  --yellow: #744700;
+  --grey-bg: #ebe9e2;
+  --grey: #47443d;
+
+  --accent: #5f429f;
+  --accent-ink: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #16151a;
+    --card: #1f1e24;
+    --ink: #f1efe8;
+    --ink-2: #cfccc2;
+    --muted: #9a968b;
+    --line: #34323a;
+    --field: #19181d;
+
+    --green-bg: #26321a;
+    --green: #b6d68a;
+    --lilac-bg: #2f2741;
+    --lilac: #c9b5f0;
+    --pink-bg: #3c2129;
+    --pink: #f0a9c2;
+    --blue-bg: #1e2a40;
+    --blue: #a9c2ef;
+    --yellow-bg: #3a2f14;
+    --yellow: #f2cf74;
+    --grey-bg: #2b2a30;
+    --grey: #cfccc2;
+
+    --accent: #b49ae8;
+    --accent-ink: #1b1530;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+
+  --color-green: var(--green);
+  --color-green-bg: var(--green-bg);
+  --color-lilac: var(--lilac);
+  --color-lilac-bg: var(--lilac-bg);
+  --color-pink: var(--pink);
+  --color-pink-bg: var(--pink-bg);
+  --color-blue: var(--blue);
+  --color-blue-bg: var(--blue-bg);
+  --color-yellow: var(--yellow);
+  --color-yellow-bg: var(--yellow-bg);
+  --color-grey: var(--grey);
+  --color-grey-bg: var(--grey-bg);
+
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-display: var(--font-bricolage), var(--font-plex-sans), sans-serif;
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--lilac-bg);
+  color: var(--lilac);
+}
