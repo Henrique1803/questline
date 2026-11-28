@@ -5,10 +5,14 @@ import {Script, console2} from "forge-std/Script.sol";
 import {Campaign} from "../src/Campaign.sol";
 import {CampaignFactory} from "../src/CampaignFactory.sol";
 import {MockUSDC} from "../src/mocks/MockUSDC.sol";
+import {StudioReputation} from "../src/StudioReputation.sol";
 
 /// @notice Local demo data for an Anvil node. Run it after Deploy.s.sol with the Anvil accounts unlocked.
-///         It funds the demo accounts with MockUSDC, opens two campaigns and places two studio bids, following
-///         the worked example of the technical white paper (Alice 600 USDC, Bob 400 USDC, Pixel Forge bids 900).
+///         It funds the demo accounts with MockUSDC, opens two campaigns and places two studio bids, based on the
+///         worked example of the technical white paper (Alice 600 USDC, Bob 400 USDC, Pixel Forge bids 900).
+///         Pixel Forge asks for a 10% kickoff, which pays back its 90 USDC bond at selection, and a short first
+///         milestone, so the demo shows how a studio starts working before the first payment. The platform has
+///         verified Pixel Forge, which shows the "Verified Studio" badge, and Lagoa Games is not verified.
 ///         The texts behind each hash go to frontend/public/deployments/<chainId>.metadata.json (as hex bytes),
 ///         so the front end can show them and check them against the hashes stored on chain.
 /// @dev forge script script/Seed.s.sol --rpc-url local --unlocked --sender <anvil account 0> --broadcast
@@ -65,8 +69,8 @@ contract Seed is Script {
                 '{"kind":"milestone","title":"Vertical slice",'
                 '"criteria":"One playable island with combat, one boss and the core loop working on PC."}'
             ),
-            3_000,
-            30 days
+            2_000,
+            15 days
         );
         planA[1] = Campaign.MilestonePlan(
             _doc(
@@ -74,7 +78,7 @@ contract Seed is Script {
                 '"criteria":"Five islands, boat upgrades, save system and a build that runs on Steam Deck."}'
             ),
             3_000,
-            60 days
+            50 days
         );
         planA[2] = Campaign.MilestonePlan(
             _doc(
@@ -88,11 +92,11 @@ contract Seed is Script {
             island,
             pixelForge,
             900 * USDC,
-            0,
+            1_000,
             planA,
             _doc(
                 '{"kind":"proposal","studio":"Pixel Forge","team":"4 people, Florianopolis",'
-                '"summary":"We shipped two pixel art roguelikes on Steam and can deliver in 90 days.",'
+                '"summary":"We shipped two pixel art roguelikes on Steam. The 10% kickoff covers our bond, and the vertical slice comes in 15 days.",'
                 '"portfolio":"https://example.com/pixel-forge"}'
             )
         );
@@ -130,6 +134,17 @@ contract Seed is Script {
                 '"portfolio":"https://example.com/lagoa-games"}'
             )
         );
+
+        // The platform checked Pixel Forge off chain and records the paid badge for one year.
+        StudioReputation reputation = factory.reputation();
+        bytes32 report = _doc(
+            '{"kind":"verification","studio":"Pixel Forge",'
+            '"checks":"Company registration (CNPJ) is active. The identity of both partners was confirmed. '
+            'Two games published on Steam under the studio name.","checkedBy":"Questline team"}'
+        );
+        vm.startBroadcast(_account(0));
+        reputation.setVerification(pixelForge, uint64(block.timestamp + 365 days), report);
+        vm.stopBroadcast();
 
         Campaign farm = _create(
             factory,
