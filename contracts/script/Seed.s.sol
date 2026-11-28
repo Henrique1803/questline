@@ -12,7 +12,8 @@ import {StudioReputation} from "../src/StudioReputation.sol";
 ///         worked example of the technical white paper (Alice 600 USDC, Bob 400 USDC, Pixel Forge bids 900).
 ///         Pixel Forge asks for a 10% kickoff, which pays back its 90 USDC bond at selection, and a short first
 ///         milestone, so the demo shows how a studio starts working before the first payment. The platform has
-///         verified Pixel Forge, which shows the "Verified Studio" badge, and Lagoa Games is not verified.
+///         verified Pixel Forge, which shows the "Verified Studio" badge, and Lagoa Games is not verified. In Cozy
+///         Harbor, Lagoa Games both deposits and bids, which the front end flags as a risk.
 ///         The texts behind each hash go to frontend/public/deployments/<chainId>.metadata.json (as hex bytes),
 ///         so the front end can show them and check them against the hashes stored on chain.
 /// @dev forge script script/Seed.s.sol --rpc-url local --unlocked --sender <anvil account 0> --broadcast
@@ -156,6 +157,38 @@ contract Seed is Script {
                 '"summary":"A cozy fishing and farming game in a small harbor town.",'
                 '"description":"Grow crops, restore the old pier and befriend the townsfolk. No combat, '
                 'seasonal festivals and local co-op."}'
+            )
+        );
+
+        // Lagoa Games also deposits in Cozy Harbor and bids on it, with a tiny first milestone. The front end flags
+        // both risks, a studio that can vote for its own bid and a dispute fee that is large next to a milestone.
+        _contribute(farm, lagoaGames, 200 * USDC);
+        Campaign.MilestonePlan[] memory planC = new Campaign.MilestonePlan[](3);
+        planC[0] = Campaign.MilestonePlan(
+            _doc('{"kind":"milestone","title":"Concept art","criteria":"Ten concept pieces for the town and its people."}'),
+            400,
+            10 days
+        );
+        planC[1] = Campaign.MilestonePlan(
+            _doc('{"kind":"milestone","title":"Playable demo","criteria":"One season of farming and fishing, playable on PC."}'),
+            4_600,
+            60 days
+        );
+        planC[2] = Campaign.MilestonePlan(
+            _doc('{"kind":"milestone","title":"Release","criteria":"Four seasons, local co-op and the Switch build."}'),
+            5_000,
+            120 days
+        );
+        _bid(
+            farm,
+            lagoaGames,
+            1_800 * USDC,
+            0,
+            planC,
+            _doc(
+                '{"kind":"proposal","studio":"Lagoa Games","team":"6 people, Porto Alegre",'
+                '"summary":"We love cozy games and invested in this campaign ourselves.",'
+                '"portfolio":"https://example.com/lagoa-games"}'
             )
         );
 
