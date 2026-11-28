@@ -97,6 +97,43 @@ contract FactoryTest is QuestlineBase {
         reputation.recordCompleted(studioA);
     }
 
+    function test_VerifiedStudio_GrantExpireAndRevoke() public {
+        bytes32 report = keccak256("company registration, partners and portfolio checked");
+        uint64 until = uint64(block.timestamp + 365 days);
+        assertFalse(reputation.isVerified(studioA));
+
+        vm.prank(owner);
+        reputation.setVerification(studioA, until, report);
+        assertTrue(reputation.isVerified(studioA));
+        (uint64 validUntil, bytes32 reportHash) = reputation.verificationOf(studioA);
+        assertEq(validUntil, until);
+        assertEq(reportHash, report);
+
+        vm.warp(until); // the subscription ended
+        assertFalse(reputation.isVerified(studioA));
+
+        vm.startPrank(owner);
+        reputation.setVerification(studioA, until + 365 days, report); // renewed
+        assertTrue(reputation.isVerified(studioA));
+        reputation.revokeVerification(studioA);
+        vm.stopPrank();
+        assertFalse(reputation.isVerified(studioA));
+    }
+
+    function test_Revert_VerificationOnlyByOwnerAndValid() public {
+        uint64 until = uint64(block.timestamp + 30 days);
+        vm.prank(studioA);
+        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, studioA));
+        reputation.setVerification(studioA, until, keccak256("report"));
+
+        vm.startPrank(owner);
+        vm.expectRevert(StudioReputation.InvalidVerification.selector);
+        reputation.setVerification(studioA, uint64(block.timestamp), keccak256("report"));
+        vm.expectRevert(StudioReputation.InvalidVerification.selector);
+        reputation.setVerification(studioA, until, bytes32(0));
+        vm.stopPrank();
+    }
+
     function test_Revert_FactoryWiredOnlyOnce() public {
         vm.prank(owner);
         vm.expectRevert(BackerNFT.FactoryAlreadySet.selector);

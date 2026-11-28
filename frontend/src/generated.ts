@@ -2136,6 +2136,13 @@ export const studioReputationAbi = [
   },
   {
     type: 'function',
+    inputs: [{ name: 'studio', internalType: 'address', type: 'address' }],
+    name: 'isVerified',
+    outputs: [{ name: '', internalType: 'bool', type: 'bool' }],
+    stateMutability: 'view',
+  },
+  {
+    type: 'function',
     inputs: [],
     name: 'owner',
     outputs: [{ name: '', internalType: 'address', type: 'address' }],
@@ -2174,6 +2181,13 @@ export const studioReputationAbi = [
   },
   {
     type: 'function',
+    inputs: [{ name: 'studio', internalType: 'address', type: 'address' }],
+    name: 'revokeVerification',
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
     inputs: [
       {
         name: 'factory_',
@@ -2187,10 +2201,31 @@ export const studioReputationAbi = [
   },
   {
     type: 'function',
+    inputs: [
+      { name: 'studio', internalType: 'address', type: 'address' },
+      { name: 'validUntil', internalType: 'uint64', type: 'uint64' },
+      { name: 'reportHash', internalType: 'bytes32', type: 'bytes32' },
+    ],
+    name: 'setVerification',
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
     inputs: [{ name: 'newOwner', internalType: 'address', type: 'address' }],
     name: 'transferOwnership',
     outputs: [],
     stateMutability: 'nonpayable',
+  },
+  {
+    type: 'function',
+    inputs: [{ name: 'studio', internalType: 'address', type: 'address' }],
+    name: 'verificationOf',
+    outputs: [
+      { name: 'validUntil', internalType: 'uint64', type: 'uint64' },
+      { name: 'reportHash', internalType: 'bytes32', type: 'bytes32' },
+    ],
+    stateMutability: 'view',
   },
   {
     type: 'event',
@@ -2249,7 +2284,46 @@ export const studioReputationAbi = [
     ],
     name: 'OwnershipTransferred',
   },
+  {
+    type: 'event',
+    anonymous: false,
+    inputs: [
+      {
+        name: 'studio',
+        internalType: 'address',
+        type: 'address',
+        indexed: true,
+      },
+      {
+        name: 'validUntil',
+        internalType: 'uint64',
+        type: 'uint64',
+        indexed: false,
+      },
+      {
+        name: 'reportHash',
+        internalType: 'bytes32',
+        type: 'bytes32',
+        indexed: false,
+      },
+    ],
+    name: 'StudioVerified',
+  },
+  {
+    type: 'event',
+    anonymous: false,
+    inputs: [
+      {
+        name: 'studio',
+        internalType: 'address',
+        type: 'address',
+        indexed: true,
+      },
+    ],
+    name: 'VerificationRevoked',
+  },
   { type: 'error', inputs: [], name: 'FactoryAlreadySet' },
+  { type: 'error', inputs: [], name: 'InvalidVerification' },
   { type: 'error', inputs: [], name: 'NotCampaign' },
   {
     type: 'error',
