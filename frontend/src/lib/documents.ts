@@ -39,7 +39,15 @@ export type DeliveryDoc = {
   notes: string;
 };
 
-export type AnyDoc = PitchDoc | ProposalDoc | MilestoneDoc | DeliveryDoc;
+/** Report behind a "Verified Studio" badge, written by the platform after its off-chain checks. */
+export type VerificationDoc = {
+  kind: "verification";
+  studio: string;
+  checks: string;
+  checkedBy: string;
+};
+
+export type AnyDoc = PitchDoc | ProposalDoc | MilestoneDoc | DeliveryDoc | VerificationDoc;
 
 const PREFIX = "questline:doc:";
 const listeners = new Set<() => void>();

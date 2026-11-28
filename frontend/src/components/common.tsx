@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { Tone } from "@/lib/campaign";
 import type { TransactionReceipt } from "viem";
 import { useChainId } from "wagmi";
 import { explorerAddressUrl, isLocalChain } from "@/config/chains";
@@ -90,6 +91,30 @@ export function TxButton({ children, steps, onSuccess, disabled, variant, size, 
         {tx.isPending ? (tx.stepLabel ?? "Confirming") : children}
       </Button>
       {tx.error && <p className="text-xs text-pink">{tx.error}</p>}
+    </div>
+  );
+}
+
+const deciders: Record<Decider, { label: string; tone: Tone }> = {
+  investors: { label: "Investors decide", tone: "blue" },
+  arbitrator: { label: "The arbitrator decides", tone: "lilac" },
+  studio: { label: "The studio decides", tone: "yellow" },
+  contract: { label: "No one decides", tone: "green" },
+  platform: { label: "The platform decides", tone: "pink" },
+};
+
+export type Decider = "investors" | "arbitrator" | "studio" | "contract" | "platform";
+
+/**
+ * Names who takes the decision behind a step. Only the investors, the arbitrator and, for the badge, the platform
+ * judge anything off chain. Everything marked "No one decides" is a rule the contract applies by itself.
+ */
+export function DecidedBy({ by, children, className }: { by: Decider; children: ReactNode; className?: string }) {
+  const d = deciders[by];
+  return (
+    <div className={cx("flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs", className)}>
+      <Badge tone={d.tone}>{d.label}</Badge>
+      <span className="text-ink-2">{children}</span>
     </div>
   );
 }
