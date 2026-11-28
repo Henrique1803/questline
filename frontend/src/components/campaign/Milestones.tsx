@@ -11,7 +11,7 @@ import type { CampaignData, Position } from "@/hooks/useCampaign";
 import { useChainTime } from "@/hooks/useChainTime";
 import { withApproval } from "@/hooks/useTransaction";
 import { AddressLabel, DecidedBy, DocumentStatus, TxButton } from "@/components/common";
-import { VerifiedBadge, VotingPower } from "./Risk";
+import { StudioIsInvestor, VerifiedBadge, VotingPower } from "./Risk";
 import { Badge, Button, Card, Input, Notice, Progress, Select, Stat, Textarea, cx } from "@/components/ui";
 import { feeOf, payoutOf } from "./math";
 
@@ -47,6 +47,7 @@ export function DevelopmentPanel({ c, position }: { c: CampaignData; position?: 
       </Card>
 
       {c.state === CampaignState.Active && <VotingPower c={c} />}
+      {c.state === CampaignState.Active && <StudioIsInvestor c={c} />}
 
       <div className="space-y-3">
         {c.milestones.map((m) => (
@@ -309,6 +310,8 @@ function DeliveryForm({ c, index }: { c: CampaignData; index: number }) {
 function EscalateButton({ c, index }: { c: CampaignData; index: number }) {
   const config = useConfig();
   const { address } = useAccount();
+  const bid = c.bids.find((b) => b.id === c.selectedBid);
+  const payout = bid ? payoutOf(c.price, bid.kickoffBps, bid.plan.map((p) => p.payoutBps), index) : BigInt(0);
   const { data: cost } = useReadContract({
     address: c.arbitrator,
     abi: mockArbitratorAbi,
@@ -319,8 +322,9 @@ function EscalateButton({ c, index }: { c: CampaignData; index: number }) {
     <div className="space-y-2 rounded-xl border border-line p-3 text-sm">
       <div className="font-semibold">Disagree with the rejection?</div>
       <p className="text-ink-2">
-        Deposit the dispute fee of {formatUsdc(c.disputeFee)}. If the arbitrator rules for you, the milestone is paid and
-        the fee comes back from the dispute reserve.
+        Deposit the dispute fee of {formatUsdc(c.disputeFee)}
+        {payout > BigInt(0) && <> ({percent(c.disputeFee, payout).toFixed(0)}% of this milestone)</>}. If the arbitrator
+        rules for you, the milestone is paid and the fee comes back from the dispute reserve.
       </p>
       <TxButton
         variant="secondary"

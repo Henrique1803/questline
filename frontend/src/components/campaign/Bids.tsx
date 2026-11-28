@@ -9,7 +9,7 @@ import { formatBps, formatDuration, formatUsdc, percent, relativeTime } from "@/
 import type { CampaignData, Position } from "@/hooks/useCampaign";
 import { useChainTime } from "@/hooks/useChainTime";
 import { AddressLabel, DecidedBy, DocumentStatus, TxButton } from "@/components/common";
-import { StudioCashFlow, VerifiedBadge, VotingPower } from "./Risk";
+import { BidRisks, StudioCashFlow, VerifiedBadge, VotingPower } from "./Risk";
 import { Badge, Card, CardTitle, Empty, Notice, Progress, cx } from "@/components/ui";
 
 export function VotingPanel({ c }: { c: CampaignData }) {
@@ -118,6 +118,7 @@ function BidCard({ c, bid, position }: { c: CampaignData; bid: Bid; position?: P
 
       <PlanTable bid={bid} />
       <StudioCashFlow bid={bid} feeBps={c.feeBps} />
+      {!bid.withdrawn && <BidRisks c={c} bid={bid} />}
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
         {proposal.doc?.portfolio && (

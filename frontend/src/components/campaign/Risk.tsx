@@ -48,7 +48,11 @@ export function RiskCard({ c }: { c: CampaignData }) {
     },
     {
       title: "Rejection the studio disagrees with",
-      text: `The studio deposits ${formatUsdc(c.disputeFee)} and asks the arbitrator. The losing side pays it, so investors who reject good work pay through the dispute reserve.`,
+      text: `The studio deposits ${formatUsdc(c.disputeFee)} and asks the arbitrator. The losing side pays it, so investors who reject good work pay through the dispute reserve. On a small milestone the fee can be too high to be worth it, and each bid shows that ratio.`,
+    },
+    {
+      title: "A studio that also invests",
+      text: "Nothing stops a studio from depositing in the campaign it bids on. Its weight can help elect it and counts against rejections, so the page flags it on the bid.",
     },
     {
       title: "A large investor",
@@ -118,5 +122,59 @@ export function StudioCashFlow({ bid, feeBps }: { bid: Bid; feeBps: number }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Above this share of the smallest milestone, escalating a rejection may cost more than it is worth. */
+const DISPUTE_FEE_WARNING_PCT = 25;
+
+/**
+ * Risks specific to one bid. A studio that also deposited can vote for its own bid and weigh against rejections,
+ * and a dispute fee that is large next to the smallest milestone makes an unfair rejection cheaper to accept than
+ * to contest.
+ */
+export function BidRisks({ c, bid }: { c: CampaignData; bid: Bid }) {
+  const { data: investors } = useInvestors(c.address, c.totalContributed);
+  const own = investors?.find((i) => i.address.toLowerCase() === bid.studio.toLowerCase());
+  const payouts = bid.plan.map((_, i) => payoutOf(bid.price, bid.kickoffBps, bid.plan.map((p) => p.payoutBps), i));
+  const smallest = payouts.reduce((min, p) => (p < min ? p : min), payouts[0] ?? BigInt(0));
+  const feePct = smallest > BigInt(0) ? percent(c.disputeFee, smallest) : 0;
+
+  return (
+    <div className="mt-3 space-y-2">
+      {own && (
+        <Notice tone="pink">
+          <b>The studio is also an investor.</b> It deposited {formatUsdc(own.contribution)} (
+          {percent(own.contribution, c.totalContributed).toFixed(1)}% of the weight), so it can vote for its own bid and its
+          weight counts against any rejection of its own work.
+        </Notice>
+      )}
+      {c.disputeFee > BigInt(0) &&
+        (feePct >= DISPUTE_FEE_WARNING_PCT ? (
+          <Notice tone="yellow">
+            <b>Arbitration is expensive here.</b> Disputing the smallest milestone ({formatUsdc(smallest)}) costs{" "}
+            {formatUsdc(c.disputeFee)}, {feePct.toFixed(0)}% of it. The studio may accept an unfair rejection rather than pay
+            to escalate.
+          </Notice>
+        ) : (
+          <p className="text-xs text-muted">
+            A dispute costs {formatUsdc(c.disputeFee)}, {feePct.toFixed(0)}% of the smallest milestone.
+          </p>
+        ))}
+    </div>
+  );
+}
+
+/** Warns when the selected studio also holds part of the voting weight. */
+export function StudioIsInvestor({ c }: { c: CampaignData }) {
+  const { data: investors } = useInvestors(c.address, c.totalContributed);
+  const own = investors?.find((i) => i.address.toLowerCase() === c.studio.toLowerCase());
+  if (!own) return null;
+  return (
+    <Notice tone="pink">
+      <b>The selected studio is also an investor.</b> It holds{" "}
+      {percent(own.contribution, c.totalContributed).toFixed(1)}% of the weight, which counts against rejections of its own
+      deliveries.
+    </Notice>
   );
 }
