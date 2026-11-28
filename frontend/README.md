@@ -33,8 +33,19 @@ minutes. MetaMask also works: add the network `http://127.0.0.1:8545` with chain
 | `/` | Campaign list with phase, money raised and progress |
 | `/new` | Create a campaign (pitch, goal, first deposit, durations) |
 | `/campaign/[address]` | Everything about one campaign. The panels change with the phase (funding, bids, vote, milestones, disputes, refunds) and with the connected account (investor, studio, anyone) |
-| `/studio/[address]` | On-chain reputation of a studio and its campaigns |
+| `/studio/[address]` | On-chain reputation of a studio, its "Verified Studio" badge with the verification report, and its campaigns. The platform account grants or revokes the badge here |
 | `/arbitrator` | Open disputes. On the testnet the MockArbitrator owner rules here |
+
+## Answers to the PD1 and PD2 feedback inside the app
+
+- **Who decides.** Every step shows who takes the decision. Investors judge deliveries during the review window, the
+  arbitrator judges disputes (MockArbitrator owner here, Kleros jurors in production), the platform only grants the
+  Verified Studio badge, and deadlines, payments and refunds are rules the contract applies by itself.
+- **Studio cash flow.** Each bid shows the kickoff against the bond, the first payment after fee and when it is due.
+- **Voting power.** The campaign page warns when one investor can pick the studio or block a payment alone.
+- **Who carries the risk.** A card on every campaign lists who loses what if the studio fails, investors stay silent,
+  a rejection is disputed, one investor dominates, or the platform misbehaves.
+- **Why fund first.** The home page explains why a community funds a game before choosing its studio.
 
 ## How it is built
 

@@ -10,7 +10,7 @@ Solidity 0.8.24, OpenZeppelin 5.6, Foundry. Target network: Arbitrum Sepolia (te
 | `CampaignFactory` | Deploys one `Campaign` per game as an EIP-1167 clone. Stores the settings for **new** campaigns: fee (capped at 5%), treasury, arbitrator, dispute fee. Has no function that touches escrowed funds. |
 | `Campaign` | Escrow + state machine for one game: funding, bids, voting, milestones, disputes, refunds. |
 | `BackerNFT` | ERC-721 minted to investors of completed campaigns. No profit share. |
-| `StudioReputation` | Soulbound record of each studio's completed and failed campaigns. |
+| `StudioReputation` | Soulbound record of each studio's completed and failed campaigns, plus the paid "Verified Studio" badge the platform grants after its off-chain checks (with the hash of the report and an expiry date). The badge never touches campaign funds. |
 | `interfaces/IArbitrator`, `IArbitrable` | ERC-792 interfaces (subset). Kleros 2.0 or UMA plug in through an adapter. |
 | `mocks/MockUSDC`, `mocks/MockArbitrator` | Testnet only: USDC with a free faucet, and an arbitrator whose owner plays the jurors. |
 
@@ -80,12 +80,13 @@ fetch them with
 git submodule update --init --recursive
 ```
 
-### Tests (58)
+### Tests (60)
 
 - `test/Campaign.t.sol` — lifecycle, the white paper's worked example (exact numbers), voting, rejection, deadlines,
   extensions, Backer NFT, and a fuzz test that refunds stay pro rata and the contract stays solvent.
 - `test/Disputes.t.sol` — escalation, both rulings, reserve accounting, native arbitration cost, permissions.
-- `test/Factory.t.sol` — clone deployment, settings only affect new campaigns, fee cap, locked initializers.
+- `test/Factory.t.sol` — clone deployment, settings only affect new campaigns, fee cap, locked initializers,
+  Verified Studio badge (grant, expiry, renewal, revocation, owner only).
 
 ### Local chain and demo data
 
