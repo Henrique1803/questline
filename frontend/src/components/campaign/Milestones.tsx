@@ -10,7 +10,8 @@ import { DURATION_UNITS, formatBps, formatDate, formatUsdc, percent, relativeTim
 import type { CampaignData, Position } from "@/hooks/useCampaign";
 import { useChainTime } from "@/hooks/useChainTime";
 import { withApproval } from "@/hooks/useTransaction";
-import { AddressLabel, DocumentStatus, TxButton } from "@/components/common";
+import { AddressLabel, DecidedBy, DocumentStatus, TxButton } from "@/components/common";
+import { VerifiedBadge, VotingPower } from "./Risk";
 import { Badge, Button, Card, Input, Notice, Progress, Select, Stat, Textarea, cx } from "@/components/ui";
 import { feeOf, payoutOf } from "./math";
 
@@ -29,7 +30,9 @@ export function DevelopmentPanel({ c, position }: { c: CampaignData; position?: 
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="text-xs font-semibold tracking-wide text-muted uppercase">Selected studio</div>
-            <h2 className="font-display text-2xl font-bold">{proposal.doc?.studio ?? "Studio"}</h2>
+            <h2 className="flex flex-wrap items-center gap-2 font-display text-2xl font-bold">
+              {proposal.doc?.studio ?? "Studio"} <VerifiedBadge studio={c.studio} />
+            </h2>
             <AddressLabel address={c.studio} href={`/studio/${c.studio}`} className="text-sm" />
           </div>
           <div className="grid grid-cols-3 gap-6 text-right">
@@ -42,6 +45,8 @@ export function DevelopmentPanel({ c, position }: { c: CampaignData; position?: 
           <Progress value={percent(paid, c.price)} tone="green" />
         </div>
       </Card>
+
+      {c.state === CampaignState.Active && <VotingPower c={c} />}
 
       <div className="space-y-3">
         {c.milestones.map((m) => (
@@ -150,8 +155,20 @@ function MilestoneActions({ c, m, position, deadline }: { c: CampaignData; m: Mi
 
   return (
     <div className="mt-4 space-y-4 border-t border-line pt-4">
+      {waitingForStudio && !missed && (
+        <DecidedBy by="contract">
+          The deadline is checked against the block time, with no one judging it. If the studio misses it, anyone can
+          close the campaign and the money goes back to the investors.
+        </DecidedBy>
+      )}
+
       {m.state === MilestoneState.Submitted && (
         <div className="space-y-2">
+          <DecidedBy by="investors">
+            {reviewOpen
+              ? "They compare the delivery with the acceptance criteria during the review window. Silence counts as approval, and rejections from one third of the weight block the payment."
+              : "The review window closed without enough rejections, so the delivery is approved. Anyone can now release the payment."}
+          </DecidedBy>
           <div className="flex flex-wrap justify-between gap-2 text-sm">
             <span>
               {reviewOpen ? (
@@ -193,12 +210,24 @@ function MilestoneActions({ c, m, position, deadline }: { c: CampaignData; m: Mi
       )}
 
       {m.state === MilestoneState.Rejected && !missed && (
+        <DecidedBy by="studio">
+          It either accepts the rejection and delivers a fixed build, or disagrees and hands the decision to the
+          arbitrator.
+        </DecidedBy>
+      )}
+      {m.state === MilestoneState.Rejected && !missed && (
         <Notice tone="pink">
           Investors rejected this delivery. The studio can deliver a fixed build or take the case to the arbitrator
           until {formatDate(deadline)}.
         </Notice>
       )}
 
+      {m.state === MilestoneState.Disputed && (
+        <DecidedBy by="arbitrator">
+          In this demo the owner of the MockArbitrator (the Platform account) rules. In production Kleros jurors, drawn at
+          random and paid by the dispute fee, rule. The contract only enforces the ruling.
+        </DecidedBy>
+      )}
       {m.state === MilestoneState.Disputed && (
         <Notice tone="lilac">
           Dispute #{c.activeDisputeId.toString()} is with the arbitrator. If the studio wins, the milestone is paid; if
@@ -215,9 +244,10 @@ function MilestoneActions({ c, m, position, deadline }: { c: CampaignData; m: Mi
       {missed && (
         <div className="space-y-2">
           <Notice tone="pink">
-            The studio missed the deadline. Anyone can close the campaign: the money left in escrow and the studio
+            The studio missed the deadline. Anyone can close the campaign, and the money left in escrow and the studio
             bond go back to the investors.
           </Notice>
+          <DecidedBy by="contract">The contract compares the deadline with the block time. Nobody has to judge it.</DecidedBy>
           <TxButton variant="danger" steps={() => [{ label: "Closing", request: { address: c.address, abi: campaignAbi, functionName: "checkDeadline" } }]}>
             Mark the studio as failed
           </TxButton>
@@ -231,6 +261,7 @@ function MilestoneActions({ c, m, position, deadline }: { c: CampaignData; m: Mi
             same amount. Approved with more than 50% of the weight.
           </div>
           <Progress value={percent(c.extensionApprovals, c.totalContributed)} marker={50} tone="yellow" />
+          <DecidedBy by="investors">More than half of the weight has to approve. Silence does not approve an extension.</DecidedBy>
           {isInvestor && !position!.hasApprovedExtension && (
             <TxButton size="sm" steps={() => [{ label: "Approving", request: { address: c.address, abi: campaignAbi, functionName: "approveExtension" } }]}>
               Approve extension

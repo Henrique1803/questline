@@ -7,7 +7,7 @@ import { campaignAbi, mockArbitratorAbi } from "@/lib/contracts";
 import { useDeployment } from "@/lib/deployments";
 import { useDocument, type DeliveryDoc, type MilestoneDoc, type PitchDoc } from "@/lib/documents";
 import { formatUsdc } from "@/lib/format";
-import { AddressLabel, DocumentStatus, TxButton } from "@/components/common";
+import { AddressLabel, DecidedBy, DocumentStatus, TxButton } from "@/components/common";
 import { Badge, Card, CardTitle, Empty, Notice } from "@/components/ui";
 
 const RULING = { 0: "Refused (rejection stands)", 1: "Studio wins", 2: "Rejection stands" } as Record<number, string>;
@@ -42,6 +42,17 @@ export default function ArbitratorPage() {
           this is Kleros.
         </p>
       </div>
+      <Card>
+        <CardTitle>Who decides what</CardTitle>
+        <div className="space-y-2.5">
+          <DecidedBy by="investors">Whether a delivery is accepted, during its review window.</DecidedBy>
+          <DecidedBy by="arbitrator">
+            Whether a rejection was fair, only when the studio escalates. This is the one trusted party outside the
+            chain. Here it is the MockArbitrator owner; in production, Kleros jurors.
+          </DecidedBy>
+          <DecidedBy by="contract">Deadlines, payments, fees and refunds. These follow fixed rules and the block time.</DecidedBy>
+        </div>
+      </Card>
       <Notice tone={isOwner ? "lilac" : "grey"}>
         Arbitrator owner <AddressLabel address={owner} />.{" "}
         {isOwner ? "You can rule on open disputes." : "Connect as the owner to rule."}

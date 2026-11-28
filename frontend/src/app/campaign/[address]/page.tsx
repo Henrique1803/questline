@@ -11,6 +11,7 @@ import { BidList, VotingPanel } from "@/components/campaign/Bids";
 import { BidForm } from "@/components/campaign/BidForm";
 import { DevelopmentPanel } from "@/components/campaign/Milestones";
 import { FactsCard, PositionCard } from "@/components/campaign/Position";
+import { RiskCard } from "@/components/campaign/Risk";
 import { Empty, Notice } from "@/components/ui";
 
 export default function CampaignPage() {
@@ -54,6 +55,7 @@ function Campaign({ address }: { address: Address }) {
         <aside className="space-y-6">
           <PositionCard c={c} position={position} />
           <FactsCard c={c} />
+          <RiskCard c={c} />
         </aside>
       </div>
     </div>

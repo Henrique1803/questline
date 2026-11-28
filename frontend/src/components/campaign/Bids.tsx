@@ -8,7 +8,8 @@ import { useDocument, type MilestoneDoc, type ProposalDoc } from "@/lib/document
 import { formatBps, formatDuration, formatUsdc, percent, relativeTime } from "@/lib/format";
 import type { CampaignData, Position } from "@/hooks/useCampaign";
 import { useChainTime } from "@/hooks/useChainTime";
-import { AddressLabel, DocumentStatus, TxButton } from "@/components/common";
+import { AddressLabel, DecidedBy, DocumentStatus, TxButton } from "@/components/common";
+import { StudioCashFlow, VerifiedBadge, VotingPower } from "./Risk";
 import { Badge, Card, CardTitle, Empty, Notice, Progress, cx } from "@/components/ui";
 
 export function VotingPanel({ c }: { c: CampaignData }) {
@@ -30,13 +31,19 @@ export function VotingPanel({ c }: { c: CampaignData }) {
           <span className="text-muted">quorum 50%</span>
         </div>
         <Progress value={turnout} marker={50} tone={quorum ? "green" : "lilac"} />
-        <p className="text-xs text-muted">
-          Each investor votes with the weight of their deposit and can change the vote until the deadline. Deposits
-          are frozen during the vote.
-        </p>
+        <DecidedBy by="investors" className="pt-1">
+          Each investor votes with the weight of their deposit and can change the vote until the deadline. Deposits are
+          frozen during the vote.
+        </DecidedBy>
+      </div>
+      <div className="mt-4">
+        <VotingPower c={c} />
       </div>
       {!open && (
         <div className="mt-5 space-y-3">
+          <DecidedBy by="contract">
+            Counting follows the votes already cast. Anyone can trigger it, and the contract applies the quorum rule.
+          </DecidedBy>
           <Notice tone={quorum ? "lilac" : "yellow"}>
             {quorum
               ? "The vote is over. Counting selects the bid with most votes, pays its kickoff and starts development."
@@ -92,6 +99,7 @@ function BidCard({ c, bid, position }: { c: CampaignData; bid: Bid; position?: P
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-display text-lg font-bold">{proposal.doc?.studio ?? `Bid #${bid.id + 1}`}</h3>
+            <VerifiedBadge studio={bid.studio} />
             {bid.withdrawn && <Badge>withdrawn</Badge>}
             {tooExpensive && !bid.withdrawn && <Badge tone="pink">above the amount raised</Badge>}
             {myVote && <Badge tone="lilac">your vote</Badge>}
@@ -109,6 +117,7 @@ function BidCard({ c, bid, position }: { c: CampaignData; bid: Bid; position?: P
       </div>
 
       <PlanTable bid={bid} />
+      <StudioCashFlow bid={bid} feeBps={c.feeBps} />
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
         {proposal.doc?.portfolio && (

@@ -10,7 +10,7 @@ import { formatBps, formatDuration, formatUsdc, parseUsdc, percent } from "@/lib
 import type { CampaignData, Position } from "@/hooks/useCampaign";
 import { useChainTime } from "@/hooks/useChainTime";
 import { withApproval } from "@/hooks/useTransaction";
-import { AddressLabel, TxButton } from "@/components/common";
+import { AddressLabel, DecidedBy, TxButton } from "@/components/common";
 import { UsdcBalance } from "@/components/Faucet";
 import { Card, CardTitle, Input, Notice, Row } from "@/components/ui";
 
@@ -105,6 +105,9 @@ export function PositionCard({ c, position }: { c: CampaignData; position?: Posi
                 ? `The campaign ${c.state === CampaignState.Failed ? "failed" : "was cancelled"}. Your share of what is left is ready.`
                 : "Part of your deposit was not needed for the selected bid. It is ready to claim."}
             </Notice>
+            <DecidedBy by="contract">
+              Your share is your deposit divided by the total, applied to the money returned. No one approves it.
+            </DecidedBy>
             <TxButton
               steps={() => [
                 {

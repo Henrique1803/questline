@@ -4,7 +4,8 @@ import { campaignAbi } from "@/lib/contracts";
 import { formatDate, formatUsdc, percent, relativeTime } from "@/lib/format";
 import type { CampaignData } from "@/hooks/useCampaign";
 import { useChainTime } from "@/hooks/useChainTime";
-import { TxButton } from "@/components/common";
+import { DecidedBy, TxButton } from "@/components/common";
+import { VotingPower } from "./Risk";
 import { Card, CardTitle, Notice, Progress, Stat } from "@/components/ui";
 
 export function FundingPanel({ c }: { c: CampaignData }) {
@@ -27,9 +28,15 @@ export function FundingPanel({ c }: { c: CampaignData }) {
       <div className="mt-4">
         <Progress value={percent(c.totalContributed, c.minGoal)} tone={goalMet ? "green" : "blue"} />
       </div>
+      <div className="mt-4">
+        <VotingPower c={c} />
+      </div>
 
       {!open && (
         <div className="mt-5 space-y-3">
+          <DecidedBy by="contract">
+            The contract compares the amount raised with the goal and counts the bids. Anyone can trigger it.
+          </DecidedBy>
           {goalMet && c.activeBidCount > 0 ? (
             <Notice tone="lilac">Funding is over and the goal was met. Anyone can open the studio vote.</Notice>
           ) : (
