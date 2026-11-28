@@ -39,6 +39,8 @@ npm run dev
   Verified Studio badge, and deadlines, payments and refunds are rules the contract applies by itself.
 - **Studio cash flow.** Each bid shows the kickoff against the bond, the first payment after fee and when it is due.
 - **Voting power.** The campaign page warns when one investor can pick the studio or block a payment alone.
+- **Bid risks.** A bid is flagged when the studio also deposited in the campaign, and when the dispute fee is large
+  next to its smallest milestone.
 - **Who carries the risk.** A card on every campaign lists who loses what if the studio fails, investors stay silent,
   a rejection is disputed, one investor dominates, or the platform misbehaves.
 - **Why fund first.** The home page explains why a community funds a game before choosing its studio.

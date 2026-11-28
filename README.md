@@ -110,9 +110,9 @@ move the chain clock forward (+1 hour up to +30 days).
 | Platform | Deployer and treasury. Owns the MockArbitrator, so it rules on disputes, and grants the Verified Studio badge |
 | Alice | Investor with 600 USDC in *Island Roguelike* (60% of the weight) |
 | Bob | Investor with 400 USDC in *Island Roguelike* (40% of the weight) |
-| Carol | Investor who opened *Cozy Harbor*, a campaign that will not reach its goal |
+| Carol | Investor who opened *Cozy Harbor* with 300 USDC, a campaign that will not reach its goal |
 | Pixel Forge | Verified studio. Bids 900 USDC with a 10% kickoff and a first milestone in 15 days |
-| Lagoa Games | Unverified studio. Bids 1,000 USDC in four milestones |
+| Lagoa Games | Unverified studio. Bids 1,000 USDC on *Island Roguelike*, and on *Cozy Harbor* it deposits 200 USDC and bids too, so the app flags a studio that invests in its own campaign and a dispute fee that is large next to its first milestone |
 
 Every account starts with 10,000 test USDC, and "Get 1,000 test USDC" mints more.
 
@@ -127,8 +127,8 @@ A walkthrough that covers a paid milestone, a rejection, a dispute and refunds:
    - **Studio wins**: the milestone is paid. Continue delivering to complete the campaign, then claim the Backer NFT.
    - **Rejection stands**: click **+30 days** twice and **Mark the studio as failed**. Alice and Bob claim their refunds
      (the escrow left plus the studio's bond).
-6. **Cozy Harbor** shows another ending. After **+3 days**, **Cancel and refund** cancels it because the goal was not
-   met, and as **Carol** you claim the full deposit back.
+6. **Cozy Harbor** shows the two risk warnings on the Lagoa Games bid and another ending. After **+3 days**,
+   **Cancel and refund** cancels it because the goal was not met, and as **Carol** you claim the full deposit back.
 
 MetaMask also works if you prefer. Add a network with RPC `http://127.0.0.1:8545` and chain id 31337, and import one of
 Anvil's default accounts (running `anvil` on its own prints their private keys). These keys are public, so use them
