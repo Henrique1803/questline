@@ -91,7 +91,9 @@ git submodule update --init --recursive
 ### Local chain and demo data
 
 `script/Seed.s.sol` funds six demo accounts on a local Anvil node and opens two campaigns with two studio bids,
-following the white paper's worked example. `scripts/dev.sh` at the repository root runs Anvil, `Deploy.s.sol` and
+based on the white paper's worked example (Alice 600 USDC, Bob 400 USDC). The winning studio, Pixel Forge, asks for
+a 10% kickoff that pays back its 90 USDC bond and delivers its first milestone in 15 days, and the platform has
+granted it the Verified Studio badge. `scripts/dev.sh` at the repository root runs Anvil, `Deploy.s.sol` and
 `Seed.s.sol` in one go. Both scripts write their output (addresses and demo texts) to
 `frontend/public/deployments/`, which is where the web app reads them.
 

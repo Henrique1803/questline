@@ -5,14 +5,14 @@ RainbowKit. The interface is in English.
 
 ## Running locally
 
-The easiest way is the script at the repository root. It starts an Anvil node, deploys the contracts, creates the
-demo campaigns and runs this app on http://localhost:3000.
+See [Running locally](../README.md#running-locally) in the root README for the tools to install, how to start the
+local chain with the contracts and demo data, and a walkthrough of the demo. In short, from the repository root:
 
 ```bash
 scripts/dev.sh
 ```
 
-To run the pieces separately, start the chain with `scripts/dev.sh --no-web` and then, in this folder:
+To work on the front end alone, start only the chain with `scripts/dev.sh --no-web` and then, in this folder:
 
 ```bash
 npm install
@@ -21,10 +21,6 @@ npm install
 ```bash
 npm run dev
 ```
-
-On the local chain a yellow bar under the header lets you act as any demo account (Platform, Alice, Bob, Carol,
-Pixel Forge, Lagoa Games) and move the chain clock forward by hours or days, so a whole campaign fits in a few
-minutes. MetaMask also works: add the network `http://127.0.0.1:8545` with chain id 31337.
 
 ## Pages
 
