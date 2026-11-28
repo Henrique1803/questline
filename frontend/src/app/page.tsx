@@ -35,6 +35,7 @@ export default function HomePage() {
       </section>
 
       <HowItWorks />
+      <WhyFundFirst />
 
       <section>
         <h2 className="mb-4 font-display text-2xl font-bold tracking-tight">Campaigns</h2>
@@ -73,6 +74,42 @@ function HowItWorks() {
         </li>
       ))}
     </ol>
+  );
+}
+
+const reasons = [
+  {
+    title: "The community defines the game",
+    text: "Players describe the game they want, such as a sequel nobody is making, and studios bid for that job instead of pitching their own idea.",
+  },
+  {
+    title: "Money first proves demand",
+    text: "A studio sees the budget before it bids, so it never spends months on a campaign that may not fund. It only bids when the job is real.",
+  },
+  {
+    title: "Competition sets the price",
+    text: "Like a public tender, studios compete on price, plan and track record. The surplus over the winning bid goes back to investors.",
+  },
+];
+
+/** Answers why a community would put money in before knowing who will build the game. */
+function WhyFundFirst() {
+  return (
+    <section className="rounded-2xl border border-line bg-card p-6">
+      <h2 className="font-display text-2xl font-bold tracking-tight">Why fund a game before choosing its studio?</h2>
+      <div className="mt-4 grid gap-5 sm:grid-cols-3">
+        {reasons.map((r) => (
+          <div key={r.title}>
+            <h3 className="font-semibold">{r.title}</h3>
+            <p className="mt-1 text-sm text-ink-2">{r.text}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-4 text-sm text-muted">
+        And the money is never at risk of being lost before work starts. If the goal is missed, no studio bids or the
+        vote has no quorum, every investor gets the full deposit back.
+      </p>
+    </section>
   );
 }
 
